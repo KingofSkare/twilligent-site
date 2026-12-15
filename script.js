@@ -214,6 +214,7 @@ function updateLanguage(lang) {
     document.getElementById('status-badge').innerHTML = translations[lang].statusBadge;
     document.getElementById('hero-title').innerText = translations[lang].heroTitle;
     document.getElementById('hero-desc').innerText = translations[lang].heroDesc;
+    document.getElementById('top-label').innerText = lang === 'en' ? 'Top 10' : 'Topp 10';
     document.getElementById('play-label').innerText = translations[lang].playLabel;
     document.getElementById('search-input').placeholder = translations[lang].searchPlaceholder;
     document.getElementById('bookmarks-title').innerText = translations[lang].bookmarksTitle;

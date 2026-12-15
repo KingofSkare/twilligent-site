@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome for beautiful icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=15">
+    <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
     <!-- Interactive Particle Canvas Background -->
@@ -54,10 +54,16 @@
                 <p id="hero-desc" class="lead-text">
                     Hopp over trucker, dukk under kranbjelker og brøl når Magnhild nærmer seg. Hvor langt kommer du i smelteverket?
                 </p>
-                <a class="btn btn-primary play-link" href="spill/">
-                    <i class="fa-solid fa-play" aria-hidden="true"></i>
-                    <span id="play-label">Spill nå</span>
-                </a>
+                <div class="game-actions">
+                    <a class="btn btn-primary play-link" href="spill/">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i>
+                        <span id="play-label">Spill nå</span>
+                    </a>
+                    <a class="btn rank-link" href="spill/#topp10">
+                        <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+                        <span id="top-label">Topp 10</span>
+                    </a>
+                </div>
             </section>
 
             <!-- Dashboard / Welcome Widget -->
@@ -154,6 +160,6 @@
         </footer>
     </div>
 
-    <script src="script.js?v=15"></script>
+    <script src="script.js?v=16"></script>
 </body>
 </html>
