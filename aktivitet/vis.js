@@ -1,7 +1,8 @@
 const el = id=>document.getElementById(id);
 const fmt = n=>Number(n||0).toLocaleString('nb-NO');
 const date = iso=>new Date(iso+'T12:00:00Z');
-const label = iso=>date(iso).toLocaleDateString('nn-NO',{timeZone:'Europe/Oslo',day:'numeric',month:'short',year:'numeric'});
+const label = iso=>iso.split('-').reverse().join('.');
+const weekdays = ['søn','mån','tys','ons','tor','fre','lau'];
 function node(tag,text) {
   const n=document.createElement(tag);
   if(text!=null)n.textContent=text;
@@ -16,7 +17,7 @@ function metrics(id,r) {
 }
 function render(data){
   const {day,days,total,active,now}=data;
-  el('live').textContent=fmt(active)+(active===1?' aktiv fane':' aktive faner');
+  el('live').textContent=fmt(active)+(active===1?' aktiv sidevising':' aktive sidevisingar');
   metrics('today',days.find(r=>r.day===day)||{});metrics('all',total);
   el('since').textContent=total.since?'Totalt sidan '+label(total.since):'Totalt';
   const week=Array.from({length:7},(_,i)=>{
@@ -30,7 +31,7 @@ function render(data){
     for(const value of [r.game,r.home]){
       const fill=node('i');fill.style.height=(100*value/max)+'%';bar.append(fill);
     }
-    item.append(node('b',fmt(r.home+r.game)),bar,node('div',date(r.day).toLocaleDateString('nn-NO',{weekday:'short',timeZone:'Europe/Oslo'})));
+    item.append(node('b',fmt(r.home+r.game)),bar,node('div',weekdays[date(r.day).getUTCDay()]));
     return item;
   }));
   document.querySelector('tbody').replaceChildren(...days.slice(0,7).map(r=>{
@@ -39,7 +40,7 @@ function render(data){
     return row;
   }));
   el('report').hidden=false;
-  el('status').textContent='Oppdatert '+new Date(now).toLocaleTimeString('nn-NO',{timeZone:'Europe/Oslo'})+' · Oppdaterer kvart minutt';
+  el('status').textContent='Oppdatert '+new Date(now).toLocaleTimeString('nb-NO',{timeZone:'Europe/Oslo',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · Oppdaterer kvart minutt';
 }
 let sequence=0;
 async function update(){
