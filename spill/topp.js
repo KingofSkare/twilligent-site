@@ -53,17 +53,22 @@ const scores = (() => {
     player = readPlayer(); identify();
   });
   async function call(route, body) {
-    const options = {credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store'};
-    if (AbortSignal.timeout) options.signal = AbortSignal.timeout(10000);
-    if (body) Object.assign(options,{method:'POST',body:JSON.stringify(body),keepalive:true});
-    let data;
-    try {
-      const response = await fetch(api+route,options);
-      data = await response.json();
-      if (!response.ok && !data.error) throw new Error();
-    } catch { throw new Error('Fekk ikkje kontakt med resultatlista.'); }
-    if (data.error) throw new Error(data.error);
-    return data;
+    const attempts = body ? 3 : 1;
+    for (let i=0; i<attempts; i++) {
+      const options = {credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store'};
+      if (AbortSignal.timeout) options.signal = AbortSignal.timeout(8000);
+      if (body) Object.assign(options,{method:'POST',body:JSON.stringify(body),keepalive:true});
+      let response, data;
+      try {
+        response = await fetch(api+route,options);
+        data = await response.json();
+      } catch {}
+      if (response?.ok && data && !data.error) return data;
+      if (response && response.status >= 400 && response.status < 500)
+        throw new Error(data?.error || 'Runden blei avvist.');
+      if (i+1 < attempts) await new Promise(resolve=>setTimeout(resolve,600*(i+1)));
+    }
+    throw new Error('Fekk ikkje kontakt med resultatlista.');
   }
   function render(rows) {
     const tbody = table.tBodies[0];
@@ -82,7 +87,7 @@ const scores = (() => {
       const {rows} = await call('top');
       if (seq !== request) return;
       render(rows);
-      info.textContent = rows.length ? (round?.message || '') : 'Ingen resultat enno. Bli den første på lista!';
+      info.textContent = round?.failure || round?.message || (rows.length ? '' : 'Ingen resultat enno. Bli den første på lista!');
     } catch (error) { if (seq === request) info.textContent = error.message; }
   }
   launch.onclick = () => { dialog.showModal(); dialog.scrollTop = 0; load(); };
@@ -101,7 +106,7 @@ const scores = (() => {
     if (dialog.open) {
       ++request;
       if (rows) render(rows);
-      info.textContent = message;
+      info.textContent = current.failure || message;
     }
   }
   async function finish(score,distance,{coffee,smashed,swats}) {
@@ -109,17 +114,20 @@ const scores = (() => {
     const share = current.player.share && player?.share && current.player.name === player.name;
     report(current, share ? 'Sender resultat …' : 'Privat runde');
     try {
-      const {ticket} = await current.registration;
-      if (!ticket) throw new Error('Ingen kontakt med lista.');
+      const {ticket,error} = await current.registration;
+      if (!ticket) throw new Error(error || 'Ingen kontakt med lista.');
       if (!share) {
         await call('finish',{ticket});
         return;
       }
-      const {rows,rank,improved} = await call('score',{ticket,name:current.player.name,score,distance,coffee,smashed,swats});
-      const status = !rank ? 'Utanfor topp 10' : improved ? 'Ny plassering · nr. '+rank : 'Beste runde · nr. '+rank;
+      const {rows,rank,improved,replay} = await call('score',{ticket,name:current.player.name,score,distance,coffee,smashed,swats});
+      const status = !rank ? 'Registrert · utanfor topp 10' : improved || replay ? 'Registrert · nr. '+rank : 'Registrert · beste nr. '+rank;
       report(current,status,rows);
     } catch (error) {
-      if (share) report(current,'Ikkje lagra på Topp 10');
+      if (share) {
+        current.failure = error.message;
+        report(current,'Ikkje lagra · sjå Topp 10');
+      }
     }
   }
   identify();
@@ -138,7 +146,8 @@ const scores = (() => {
       if (!player) {configure(); return false;}
       ++request;
       result.hidden = table.hidden = true;
-      round = {player,registration:call('start',{}).catch(()=>({}))};
+      const id = window.crypto?.randomUUID?.();
+      round = {player,registration:call('start',{id}).catch(e=>({error:e.message}))};
       return true;
     },
     finish
