@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://benjamin-rex-topp-10.ingejohan.chatgpt.site; base-uri 'none'; form-action 'none'">
+<title>Aktivitet · Twilligent</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 75% -10%,#281550 0,transparent 50%),#090b18;font:1rem/1.5 system-ui,sans-serif;color:#f9f9ff;min-height:100vh}
+main{width:min(1010px,92vw);margin:auto;padding:4vh 0 7vh}
+header,section,.metrics,.key{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+a{color:#eee9ff;text-decoration:none;font-weight:750;letter-spacing:-.025em;font-size:1.17rem}
+a span{color:#c996ff}button{border-radius:2rem;padding:.7rem 1.2rem;font:650 .95rem system-ui;background:#292444;border:1px solid #726596;color:white;cursor:pointer}button:hover{background:#4a397b}
+h1{margin:2.5rem 0 0;font-size:clamp(2.1rem,5vw,3.4rem);letter-spacing:-.045em}
+h2{margin:0;font-size:1.25rem}
+p{color:#bdbfd4;margin:.35rem 0 1.7rem}
+section{margin-top:1.4rem;padding:1.5rem;border-radius:1.25rem;border:1px solid #35334d;background:#121326ce}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);width:100%;margin-top:.5rem}strong{display:block;font-size:clamp(1.6rem,3vw,2.4rem);letter-spacing:-.04em;color:white}
+.metrics div{font-size:.93rem;color:#c6c6dd}
+#live{font-weight:700;color:#80f6cd}
+.key{font-size:.875rem;color:#d8d5eb;gap:.9rem}
+.key span:before{content:"";display:inline-block;width:.7rem;height:.7rem;background:#b28aff;border-radius:3px;margin-right:.35rem}
+.key span+span:before{background:#ffce68}
+#chart{display:grid;width:100%;grid-template-columns:repeat(7,1fr);gap:.6rem;align-items:end;text-align:center;font-variant-numeric:tabular-nums;font-size:.9rem}
+.bar{height:155px;display:flex;align-items:center;justify-content:end;flex-direction:column;margin:.4rem 0;background:repeating-linear-gradient(0deg,#ffffff0e 0 1px,transparent 1px 25%)}
+.bar i{width:min(70%,4rem);background:#b28aff}.bar i:first-child{background:#ffce68;border-radius:5px 5px 0 0}
+.table{width:100%;overflow-x:auto}
+table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:.65rem .55rem;border-bottom:1px solid #363449}th{font-size:.87rem;color:#c6c6dc}th:first-child,td:first-child{text-align:left;padding-left:0}
+footer{color:#bfbcd1;margin-top:1.25rem;font-size:.92rem}
+[hidden]{display:none!important}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}section{padding:1rem}#chart{gap:.18rem;font-size:.8rem}#chart b{font-size:.78rem}header{gap:.3rem}}
+</style>
+</head>
+<body><main>
+<header><a href="/">twilligent<span>.</span>com</a><button id="reload">Oppdater</button></header>
+<h1>Aktivitet</h1><p role="status" id="status">Hentar aktivitet …</p>
+<div id="report" hidden>
+<section><h2>I dag</h2><div id="live"></div><div class="metrics" id="today"></div></section>
+<section><h2>Sidevisingar siste veka</h2><div class="key"><span>Framside</span><span>Spel og toppliste</span></div><div id="chart"></div></section>
+<section><h2 id="since">Totalt</h2><div class="metrics" id="all"></div>
+<div class="table"><table><thead><tr><th>Dato</th><th>Framside</th><th>Spelside</th><th>Starta</th><th>Fullført</th><th>Delt</th></tr></thead><tbody></tbody></table></div></section>
+<footer>Ei sidevising er éi lasting av ei side. Aktive faner har meldt seg dei siste 90 sekunda. Fleire faner kan tilhøyre same person. Tala følgjer norsk tid. Denne oversikta tel ikkje seg sjølv.</footer>
+</div></main><script src="vis.js"></script></body></html>
