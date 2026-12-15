@@ -8,6 +8,9 @@ const scores = (() => {
   const key = 'benrex_player_v1';
   const fmt = n => n.toLocaleString('nb-NO');
   let player = null, round = null, lastState, request = 0;
+  // The public standings are the only source of the game record.
+  try { localStorage.removeItem('benrex_hi'); } catch {}
+  let leader = null, lastRefresh = 0;
   function readPlayer() {
     try {
       const p = JSON.parse(localStorage.getItem(key));
@@ -71,6 +74,8 @@ const scores = (() => {
     throw new Error('Fekk ikkje kontakt med resultatlista.');
   }
   function render(rows) {
+    leader = rows[0] || null;
+    lastRefresh = Date.now();
     const tbody = table.tBodies[0];
     tbody.replaceChildren();
     rows.forEach((r,i) => {
@@ -82,13 +87,19 @@ const scores = (() => {
   }
   async function load() {
     const seq = ++request;
+    lastRefresh = Date.now();
     info.textContent = 'Hentar resultat …';
     try {
       const {rows} = await call('top');
       if (seq !== request) return;
       render(rows);
       info.textContent = round?.failure || round?.message || (rows.length ? '' : 'Ingen resultat enno. Bli den første på lista!');
-    } catch (error) { if (seq === request) info.textContent = error.message; }
+    } catch (error) {
+      if (seq !== request) return;
+      leader = null;
+      table.hidden = true;
+      info.textContent = error.message;
+    }
   }
   launch.onclick = () => { dialog.showModal(); dialog.scrollTop = 0; load(); };
   el('refresh').onclick = load;
@@ -103,11 +114,11 @@ const scores = (() => {
     if (current !== round) return;
     result.textContent = message;
     result.hidden = false;
-    if (dialog.open) {
+    if (rows) {
       ++request;
-      if (rows) render(rows);
-      info.textContent = current.failure || message;
+      render(rows);
     }
+    if (dialog.open) info.textContent = current.failure || message;
   }
   async function finish(score,distance,{coffee,smashed,swats}) {
     const current = round;
@@ -117,23 +128,41 @@ const scores = (() => {
       const {ticket,error} = await current.registration;
       if (!ticket) throw new Error(error || 'Ingen kontakt med lista.');
       if (!share) {
+        load();
         await call('finish',{ticket});
         return;
       }
       const {rows,rank,improved,replay} = await call('score',{ticket,name:current.player.name,score,distance,coffee,smashed,swats});
+      if (current !== round) { load(); return; }
+      if (rank === 1 && (improved || replay) && score > current.previousBest && rows[0]?.score === score)
+        current.winningScore = score;
       const status = !rank ? 'Registrert · utanfor topp 10' : improved || replay ? 'Registrert · nr. '+rank : 'Registrert · beste nr. '+rank;
       report(current,status,rows);
     } catch (error) {
       if (share) {
         current.failure = error.message;
         report(current,'Ikkje lagra · sjå Topp 10');
+        if (current === round) load();
       }
     }
   }
   identify();
   if (location.hash === '#topp10') launch.click();
-  else if (!player) configure();
+  else {
+    load();
+    if (!player) configure();
+  }
+  function refreshIfNeeded() {
+    if (!document.hidden && Date.now() - lastRefresh >= 30000) load();
+  }
+  document.addEventListener('visibilitychange',refreshIfNeeded);
+  window.setInterval(refreshIfNeeded,30000);
   return {
+    get record() { return leader ? fmt(leader.score) : ''; },
+    get newRecord() {
+      return !!leader && round?.winningScore === leader.score &&
+        round.player.name.toLowerCase() === leader.name.toLowerCase();
+    },
     open: () => dialog.open || setup.open,
     state(state) {
       if (lastState === state) return;
@@ -144,10 +173,10 @@ const scores = (() => {
     },
     start() {
       if (!player) {configure(); return false;}
-      ++request;
-      result.hidden = table.hidden = true;
+      refreshIfNeeded();
+      result.hidden = true;
       const id = window.crypto?.randomUUID?.();
-      round = {player,registration:call('start',{id}).catch(e=>({error:e.message}))};
+      round = {player,previousBest:leader?.score || 0,registration:call('start',{id}).catch(e=>({error:e.message}))};
       return true;
     },
     finish
