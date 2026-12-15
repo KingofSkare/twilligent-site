@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Twilligent | Under Utvikling</title>
+    <title>Twilligent | Benjamin-Rex</title>
     <!-- Google Fonts: Outfit for headings, Inter for body -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome for beautiful icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
     <!-- Interactive Particle Canvas Background -->
@@ -43,34 +43,21 @@
 
         <!-- Main Content Grid -->
         <main class="grid-layout">
-            <!-- Hero / Coming Soon Card -->
+            <!-- Featured game -->
             <section class="card hero-card">
                 <div class="badge-container">
                     <span class="status-badge" id="status-badge">
-                        <span class="pulse-dot"></span> Midlertidig nettside
+                        <i class="fa-solid fa-gamepad" aria-hidden="true"></i> Nettleserspill
                     </span>
                 </div>
-                <h1 id="hero-title">Intelligente tråder, uendelige muligheter</h1>
+                <h1 id="hero-title">Benjamin-Rex</h1>
                 <p id="hero-desc" class="lead-text">
-                    Dette domenet er registrert og klargjort. Mens planene veves sammen, kan du bruke denne siden som ditt personlige startpanel.
+                    Hopp over trucker, dukk under kranbjelker og brøl når Magnhild nærmer seg. Hvor langt kommer du i smelteverket?
                 </p>
-                <div class="divider"></div>
-                <div class="domain-specs">
-                    <div class="spec-item">
-                        <i class="fa-solid fa-signature"></i>
-                        <div>
-                            <span class="spec-label">Domenenavn</span>
-                            <span class="spec-value">twilligent.com</span>
-                        </div>
-                    </div>
-                    <div class="spec-item">
-                        <i class="fa-solid fa-server"></i>
-                        <div>
-                            <span class="spec-label">Status</span>
-                            <span class="spec-value" id="spec-status-val">Parkert & Aktiv</span>
-                        </div>
-                    </div>
-                </div>
+                <a class="btn btn-primary play-link" href="spill/">
+                    <i class="fa-solid fa-play" aria-hidden="true"></i>
+                    <span id="play-label">Spill nå</span>
+                </a>
             </section>
 
             <!-- Dashboard / Welcome Widget -->
@@ -167,6 +154,6 @@
         </footer>
     </div>
 
-    <script src="script.js?v=14"></script>
+    <script src="script.js?v=15"></script>
 </body>
 </html>

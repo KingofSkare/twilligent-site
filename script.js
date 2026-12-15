@@ -149,10 +149,10 @@ let currentLang = localStorage.getItem('twilligent_lang') || 'no';
 const translations = {
     no: {
         langBtn: "English",
-        statusBadge: "<span class='pulse-dot'></span> Midlertidig nettside",
-        heroTitle: "Intelligente tråder, uendelige muligheter",
-        heroDesc: "Dette domenet er registrert og klargjort. Mens planene veves sammen, kan du bruke denne siden som ditt personlige startpanel.",
-        specStatus: "Parkert & Aktiv",
+        statusBadge: "<i class='fa-solid fa-gamepad' aria-hidden='true'></i> Nettleserspill",
+        heroTitle: "Benjamin-Rex",
+        heroDesc: "Hopp over trucker, dukk under kranbjelker og brøl når Magnhild nærmer seg. Hvor langt kommer du i smelteverket?",
+        playLabel: "Spill nå",
         searchPlaceholder: "Søk på nettet med Google...",
         bookmarksTitle: "Hurtiglenker",
         notesTitle: "Huskeblokk",
@@ -176,10 +176,10 @@ const translations = {
     },
     en: {
         langBtn: "Norsk",
-        statusBadge: "<span class='pulse-dot'></span> Temporary Website",
-        heroTitle: "Intelligent threads, infinite possibilities",
-        heroDesc: "This domain has been registered and initialized. While future plans are being woven together, feel free to use this page as your personal hub.",
-        specStatus: "Parked & Active",
+        statusBadge: "<i class='fa-solid fa-gamepad' aria-hidden='true'></i> Browser game",
+        heroTitle: "Benjamin-Rex",
+        heroDesc: "Jump over forklifts, duck under crane beams and roar when Magnhild gets close. How far can you run through the smelter?",
+        playLabel: "Play now",
         searchPlaceholder: "Search the web with Google...",
         bookmarksTitle: "Quick Links",
         notesTitle: "Scratchpad",
@@ -214,7 +214,7 @@ function updateLanguage(lang) {
     document.getElementById('status-badge').innerHTML = translations[lang].statusBadge;
     document.getElementById('hero-title').innerText = translations[lang].heroTitle;
     document.getElementById('hero-desc').innerText = translations[lang].heroDesc;
-    document.getElementById('spec-status-val').innerText = translations[lang].specStatus;
+    document.getElementById('play-label').innerText = translations[lang].playLabel;
     document.getElementById('search-input').placeholder = translations[lang].searchPlaceholder;
     document.getElementById('bookmarks-title').innerText = translations[lang].bookmarksTitle;
     document.getElementById('notes-title').innerText = translations[lang].notesTitle;
