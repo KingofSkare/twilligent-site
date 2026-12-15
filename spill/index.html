@@ -212,7 +212,7 @@ const ZONES = [
 const game = {
   state: 'title', t: 0, time: 0, speed: 520, dist: 0, score: 0, bonus: 0, combo: 0, mult: 1, best: 0,
   shake: 0, hitstop: 0, timeScale: 1, flash: 0, zone: 0, zoneBanner: 0, overT: 0, paused: false,
-  stats: { roars: 0, swats: 0, sneezes: 0, coffee: 0, smashed: 0 }, nextSpawn: 600, nextPickup: 900, magT: 9,
+  stats: { roars: 0, swats: 0, sneezes: 0, coffee: 0, smashed: 0 }, nextSpawn: 600, nextPickup: 2400, pending: null, lastGroup: null, magT: 9,
   overMsg: '', scroll: 0, tutorial: 0,
 };
 const P = {};
@@ -228,7 +228,7 @@ function startGame() {
   if (!scores.start()) { clearOneShots(); return; }
   resetPlayer(); obstacles = []; pickups = []; parts = []; texts = []; waves = [];
   Object.assign(game, { state: 'play', time: 0, speed: 520, dist: 0, score: 0, bonus: 0, combo: 0, mult: 1, shake: 0, hitstop: 0,
-    timeScale: 1, flash: 0, zone: 0, zoneBanner: 3.2, overT: 0, nextSpawn: 900, nextPickup: 1200, magT: 9, tutorial: 7,
+    timeScale: 1, flash: 0, zone: 0, zoneBanner: 3.2, overT: 0, nextSpawn: 900, nextPickup: 2400, pending: null, lastGroup: null, magT: 9, tutorial: 7,
     stats: { roars: 0, swats: 0, sneezes: 0, coffee: 0, smashed: 0 } });
   Object.assign(M, { state: 'off', x: -200, y: -200, t: 0, visits: 0 });
   SFX.zone();
@@ -280,26 +280,64 @@ function spawnObstacle() {
   if (z >= 1) pool.push('sign', 'beam', 'pallet');
   if (z >= 2 || game.dist > 1300) pool.push('forklift', 'forklift');
   if (z >= 3) pool.push('drum', 'beam', 'forklift');
-  const type = pool[Math.floor(r * pool.length)];
+  const type = game.pending?.type || pool[Math.floor(r * pool.length)];
   const d = OB[type];
   const o = { type, x: W + 80, w: d.w, h: d.h, y: GY - d.y - d.h, smash: d.smash, roll: d.roll || 0, rot: 0, passed: false, dead: false, beacon: rand(0, 6), seed: Math.random() };
+  // Compare arrival times at the centre of the running hitbox. A rolling
+  // drum can otherwise catch up to the preceding obstacle mid-jump.
+  const pair = game.pending?.pair ?? (type === 'cone' && z >= 2 && Math.random() < 0.22);
+  const centre = o.x + o.w / 2 + (pair ? 27 : 0);
+  const v = game.speed;
+  const arrival = (x, roll) => (x - (P.x + 15)) / (v + roll);
+  const eta = arrival(centre, o.roll);
+  const previous = game.lastGroup;
+  if (previous) {
+    // Held jump lasts 0.76 s. Leave room to land or to switch from ducking.
+    const needed = previous.type === 'beam' ? 0.5 + 185 / v
+      : type === 'beam' ? 0.53 + 245 / v : 0.83;
+    const gap = eta - arrival(previous.x, previous.roll);
+    if (gap < needed) {
+      game.pending = {type, pair};
+      game.nextSpawn = (needed - gap) * v;
+      return;
+    }
+  }
+  game.pending = null;
+  // Keep the jump available even if a roar destroys the obstacle.
+  game.lastGroup = {type, x: centre, roll: o.roll};
   obstacles.push(o);
   // kombinasjonar på høgare nivå
-  if (game.zone >= 2 && Math.random() < 0.22 && type === 'cone') {
+  if (pair) {
     obstacles.push(Object.assign({}, o, { x: o.x + 54, seed: Math.random() }));
+  }
+  // Schedule by distance at the encounter, not when a fast drum first appears.
+  const encounter = game.dist * 10 + eta * v;
+  if (encounter >= game.nextPickup) {
+    spawnPickup(o, centre);
+    // Round up to the next suitable obstacle, preserving the score validator's
+    // lower bound of 130 m between groups and the original group sizes.
+    game.nextPickup = encounter + rand(1300, 1500);
   }
   const minGap = game.speed * 0.62 + (type === 'forklift' ? 260 : type === 'beam' ? 200 : 150);
   game.nextSpawn = minGap + rand(80, 520 - Math.min(250, game.zone * 60));
 }
-function spawnPickup() {
+function spawnPickup(o, centre) {
   const helmetChance = (!P.shield && P.lives < 3) ? 0.28 : 0.1;
   const type = Math.random() < helmetChance ? 'helmet' : 'coffee';
   const n = type === 'coffee' && Math.random() < 0.5 ? 3 : 1;
-  const hy = rand(0, 1) < 0.5 ? GY - 80 : GY - rand(170, 260);
-  for (let i = 0; i < n; i++) pickups.push({ type, x: W + 80 + i * 70, y: hy - (n > 1 ? Math.sin(i / (n - 1) * Math.PI) * 50 : 0), t: rand(0, 6), got: false });
-  game.nextPickup = rand(1300, 2300);
+  const low = o.type === 'beam';
+  // At the apex the feet are ~210–240 px above ground; a high cup
+  // requires holding the jump. Under beams keep even the steam clear.
+  const peak = low ? rand(85, 102) : rand(370, 450);
+  const stride = low ? 74 : clamp((game.speed + o.roll) * 0.14, 80, 134);
+  const phase = rand(0, 6);
+  for (let i = 0; i < n; i++) {
+    const step = i - (n - 1) / 2;
+    const height = peak - Math.abs(step) * (low ? 16 : 45);
+    pickups.push({type, x: centre + step * stride, y: GY - height,
+      roll: o.roll, t: phase + i * 0.18, got: false});
+  }
 }
-function pickupClear(x) { return !obstacles.some(o => Math.abs(o.x - x) < 160); }
 
 // ================== MAGNHILD ==================
 function magnhildSay(t) { M.say = t; M.sayT = 1.4; }
@@ -437,7 +475,7 @@ function update(rdt) {
     if (z !== game.zone) { game.zone = z; game.zoneBanner = 3.2; SFX.zone(); }
     updatePlayer(dt);
     game.nextSpawn -= move; if (game.nextSpawn <= 0) spawnObstacle();
-    game.nextPickup -= move; if (game.nextPickup <= 0) { if (pickupClear(W + 80)) spawnPickup(); else game.nextPickup = 120; }
+    if (game.lastGroup) game.lastGroup.x -= (game.speed + game.lastGroup.roll) * dt;
   } else {
     game.scroll += game.speed * dt * 0.3;
   }
@@ -459,7 +497,7 @@ function update(rdt) {
   obstacles = obstacles.filter(o => o.x > -320 && !(o.dead));
   // pickups
   for (const p of pickups) {
-    p.x -= game.speed * dt * (game.state === 'play' ? 1 : 0.3); p.t += dt;
+    p.x -= (game.speed + p.roll) * dt * (game.state === 'play' ? 1 : 0.3); p.t += dt;
     if (game.state === 'play' && !p.got) {
       const pb = { x: p.x - 24, y: p.y - 26 + Math.sin(p.t * 4) * 6, w: 48, h: 52 };
       if (hitboxes().some(hb => overlap(hb, pb))) {
@@ -955,8 +993,8 @@ function drawTouch() {
 function drawZoneBanner() {
   if (game.zoneBanner <= 0) return; const z = ZONES[game.zone];
   const t = game.zoneBanner, a = Math.min(1, (3.2 - t) * 4, t * 2);
-  ctx.save(); ctx.globalAlpha = a; const yy = 200 - (1 - Math.min(1, (3.2 - t) * 3)) * 30;
-  ctx.fillStyle = 'rgba(10,14,24,0.55)'; rr(W / 2 - 300, yy - 60, 600, 110, 20); ctx.fill();
+  ctx.save(); ctx.globalAlpha = a; const yy = 68 - (1 - Math.min(1, (3.2 - t) * 3)) * 8;
+  ctx.fillStyle = 'rgba(10,14,24,0.55)'; rr(W / 2 - 210, yy - 60, 420, 110, 20); ctx.fill();
   hudText('SONE ' + (game.zone + 1), W / 2, yy - 22, 20, 'center', '#ffd23f', 900);
   hudText(z.name.toUpperCase(), W / 2, yy + 18, 44, 'center', '#fff', 900);
   hudText(z.sub, W / 2, yy + 42, 17, 'center', 'rgba(255,255,255,0.85)', 600);
