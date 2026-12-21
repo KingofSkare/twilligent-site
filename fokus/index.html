@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+
+<html lang="nb"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="dark" name="color-scheme"/><meta content="#101820" name="theme-color"/><title>Fokus Studio – én økt om gangen | Twilligent</title><meta content="En rolig studietimer med animerte bakgrunner, justerbare fokusøkter, pauser og alarm." name="description"/>
+<style>
+:root{--bg:#111722;--pane:#1a2632;--pane2:#253545;--edge:#425261;--text:#f6f0e6;--muted:#b3c3c9;--accent:#c4edd0;--warm:#f0c990;--radius:19px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}html,body{margin:0;min-height:100%}body{background:radial-gradient(ellipse at 45% -30%,#2d3e4a 0%,#101722 60%);color:var(--text)}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #b8f5d2;outline-offset:3px}
+.shell{width:min(1450px,calc(100% - 38px));margin:auto;padding:17px 0 22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:41px;margin:0 0 13px}
+.logo{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:770;letter-spacing:-.04em;white-space:nowrap}
+.mark{width:37px;height:37px;display:grid;place-items:center;background:var(--accent);color:#183e2e;border-radius:13px;font-size:20px}
+.tagline{font-size:13px;color:#b9c5cc;letter-spacing:.012em}
+.offline{font-size:11px;color:#c5e5cf;background:#1a332f;border:1px solid #43604f;border-radius:999px;padding:7px 12px;white-space:nowrap}
+.hero{position:relative;overflow:hidden;border-radius:23px;background:#1e2330;isolation:isolate;border:1px solid #59606a;box-shadow:0 18px 62px #0007}
+.illustrated-scene{position:relative;aspect-ratio:16/9;overflow:hidden;width:100%;min-width:0;background:#201e29}
+.story-frame{position:absolute;inset:0;opacity:0;transition:opacity .9s ease-in-out;pointer-events:none;overflow:hidden}.story-frame::before{content:"";position:absolute;inset:-36px;background-image:var(--scene-blur);background-position:center;background-size:cover;filter:blur(30px) brightness(.45);transform:scale(1.04)}
+.story-frame.active{opacity:1}
+.story-frame video{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block;user-select:none}
+.hero:before{content:'';position:absolute;inset:0 auto 0 0;width:44%;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(9,15,23,.32),transparent)}
+.timer-glass{position:absolute;z-index:2;left:clamp(17px,2.7vw,39px);top:clamp(17px,3.2vw,43px);width:clamp(230px,24vw,345px);padding:18px 20px 14px;border-radius:24px;border:1px solid rgba(245,250,243,.25);background:linear-gradient(160deg,rgba(12,21,32,.79),rgba(21,32,44,.55));box-shadow:0 14px 35px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.12);backdrop-filter:blur(16px) saturate(90%);-webkit-backdrop-filter:blur(16px) saturate(90%);text-align:center}
+.scene-eyebrow{display:flex;flex-direction:column;align-items:center;gap:3px;color:#f1f5ef}
+.scene-eyebrow strong{font-weight:680;font-size:13px;letter-spacing:.02em}
+.scene-eyebrow small{font-size:11px;color:#d0dddc}
+.timer{width:min(165px,75%);aspect-ratio:1;position:relative;display:grid;place-items:center;margin:9px auto 10px}
+.timer svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.digits{font-size:clamp(30px,3vw,40px);font-weight:760;line-height:1.1;letter-spacing:-.06em;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #0006}
+.digits small{display:block;font-size:10px;letter-spacing:.16em;font-weight:650;color:#d0e1d6;margin-top:8px}
+.timerinfo{color:#ebeee9}
+.timerinfo h1{font-size:clamp(14px,1.6vw,18px);font-weight:740;line-height:1.2;letter-spacing:-.015em;margin:0 0 5px}
+.timerinfo p{font-size:11px;line-height:1.48;color:#d0d7d7;margin:0 auto;max-width:270px}
+.progress-note{margin-top:10px;padding-top:9px;border-top:1px solid #ffffff28;font-size:11px;color:#bfecd0;font-weight:650}
+.scene-access{position:absolute;right:14px;bottom:13px;z-index:2;display:flex;gap:8px}
+.scene-btn{border:1px solid #ffffff55;color:#f5f4ed;background:#13212abb;border-radius:11px;padding:8px 12px;font-size:11px;backdrop-filter:blur(9px)}.scene-btn:hover{background:#2b3e4fcc}
+
+ 
+
+
+
+ 
+.workbench{display:flex;flex-direction:column;gap:12px;margin-top:13px;padding:15px 17px;background:linear-gradient(150deg,#1d2a36,#192531);border:1px solid #394858;border-radius:19px;box-shadow:0 11px 36px #0003}
+.control-dock{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:end}
+.mini-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:750;color:#b5c5d0;margin:0 0 7px 3px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mode{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:12px;border:1px solid #485b67;background:#263645;color:#cbd6df;min-height:52px;padding:8px 11px;text-align:center;transition:background .2s,border-color .2s,box-shadow .2s}
+.mode strong{font-size:13px;white-space:nowrap;font-weight:740}.mode small{font-size:11px;color:#b1c0cc}
+.mode[aria-pressed="true"]{background:#315c4d;border-color:#91d8ac;color:#edfff3;box-shadow:inset 0 1px #9fcdb438}.mode[aria-pressed="true"] small{color:#d1eed9}
+.controls{display:grid;grid-template-columns:1.2fr 1fr .85fr;gap:7px}
+.action{min-height:52px;border-radius:12px;border:1px solid #48586b;background:#2b3b4b;color:#f3f7f9;font-size:13px;font-weight:690;white-space:nowrap;padding:9px}
+.action.primary{background:var(--accent);border-color:var(--accent);color:#1e4030;box-shadow:0 2px 15px #9ae8b826}.action:hover{filter:brightness(1.09)}
+.session-bottom{display:grid;grid-template-columns:minmax(240px,1fr) minmax(390px,.85fr);gap:11px;align-items:center}
+.task{display:block;width:100%;height:46px;border:1px solid #3f5362;border-radius:12px;background:#111d28;color:#f1f5f5;padding:10px 14px;font-size:13px}
+.task::placeholder{color:#98aab8}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{border-left:1px solid #465666;padding-left:13px;min-width:0}.stat span{display:block;color:#9eb0bb;font-size:10px;white-space:nowrap}.stat strong{display:block;font-weight:740;font-size:17px;white-space:nowrap;margin-top:3px}
+.utility-bar{border-top:1px solid #334450;display:flex;align-items:center;justify-content:space-between;gap:13px;padding-top:10px}
+.toolsrow{display:flex;align-items:center;gap:14px;white-space:nowrap}.toolsrow label{font-size:11px;color:#d4dfe6;display:flex;align-items:center;gap:6px}.toolsrow input{accent-color:#a7e5bb}
+.toolbutton{background:#2a3b49;border:1px solid #435666;color:#ecf5f7;padding:8px 12px;border-radius:9px;font-size:11px}.toolbutton:hover{filter:brightness(1.13)}
+.advanced{position:relative;min-width:min(340px,100%);font-size:12px}
+.advanced summary{padding:8px 12px;border:1px solid #435666;border-radius:9px;color:#e0ebed;cursor:pointer;font-weight:650;font-size:11px;list-style:disclosure-closed;white-space:nowrap}
+.advanced[open]{align-self:stretch}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.field{display:flex;flex-direction:column;gap:6px;color:#c7d4db;font-size:11px}
+.field input{width:100%;background:#111d28;border:1px solid #42576a;color:#f1f6f8;border-radius:8px;padding:7px 6px;font-size:12px}
+.advanced .toolsrow{margin-top:7px}.fine{color:#9facb8;font-size:10px;line-height:1.5;white-space:normal}
+.foot{font-size:10px;color:#8da1ae;line-height:1.5;text-align:center;margin-top:12px}
+.alarm[hidden]{display:none!important}.alarm{position:fixed;inset:0;z-index:20;background:#070d18eb;display:grid;place-items:center;padding:22px;backdrop-filter:blur(12px)}.alarm-box{width:min(1020px,100%);min-height:min(580px,88vh);background:#24303d;border:3px solid #f4cf90;border-radius:31px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;box-shadow:0 0 140px #fa9e4f55}.alarm-box .bell{font-size:65px}.alarm-box h2{font-size:clamp(34px,5vw,54px);margin:12px 0}.alarm-box p{font-size:19px;color:#e5eaf1;max-width:520px}.alarm-box button{background:#d6f3dc;color:#172f25;border:0;border-radius:15px;font-size:20px;font-weight:740;padding:16px 45px;margin-top:19px}
+
+@media(max-width:1110px){.control-dock{grid-template-columns:1fr;gap:12px}.session-bottom{grid-template-columns:1fr}.stats{max-width:580px}.utility-bar{flex-wrap:wrap}.timer-glass{width:clamp(185px,26vw,245px);padding:12px}.timer{width:132px;margin:3px auto}.timerinfo p{display:none}.timerinfo h1{font-size:13px}.scene-eyebrow small{display:none}.progress-note{margin-top:6px;padding-top:5px}.mode{justify-content:center}}
+@media(max-width:720px){.shell{width:calc(100% - 20px);padding-top:9px}.top{margin:0 0 9px}.logo{font-size:19px}.mark{width:33px;height:33px;font-size:18px}.tagline,.offline{display:none}.hero{border-radius:16px}.illustrated-scene{aspect-ratio:16/9}.timer-glass{left:9px;top:9px;width:clamp(125px,34vw,203px);border-radius:14px;padding:8px 8px 7px;backdrop-filter:blur(9px)}.scene-eyebrow strong{font-size:10px}.scene-eyebrow small{display:none}.timer{width:clamp(75px,19vw,112px);margin:0 auto}.digits{font-size:clamp(19px,5.6vw,28px)}.digits small{font-size:8px;margin-top:3px}.timerinfo h1,.timerinfo p{display:none}.progress-note{margin-top:0;padding-top:2px;font-size:9px;border:0}.scene-access{bottom:6px;right:6px}.scene-btn{padding:5px 7px;font-size:9px}.workbench{padding:12px;gap:12px;margin-top:9px;border-radius:14px}.modes{gap:5px}.mode{padding:7px 6px;min-height:43px}.mode strong{font-size:11px}.mode small{display:none}.controls{gap:6px}.action{min-height:45px;padding:5px;font-size:12px}.stats{gap:3px}.stat{padding-left:8px}.stat span{font-size:9px}.stat strong{font-size:15px}.utility-bar{flex-direction:column;align-items:stretch;gap:8px}.toolsrow{justify-content:space-between}.advanced{width:100%;min-width:0}.advanced summary{width:100%}.foot{font-size:9px}}
+@media(max-width:420px){.scene-eyebrow strong{font-size:9px}.timer-glass{width:120px;left:6px;top:6px;padding:6px}.timer{width:75px}.digits{font-size:19px}.progress-note{font-size:8px}.session-bottom{grid-template-columns:1fr}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:1.1fr 1fr .8fr}.action{font-size:11px}.mode strong{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.story-frame{transition:none!important}}
+
+
+.story-frame::before{display:none}
+.story-frame video{object-fit:cover;object-position:center center}
+.hero::before{width:42%}
+.scene-btn{min-height:36px;font-weight:650}
+.hero:fullscreen{border:0;border-radius:0;box-shadow:none;display:flex;align-items:center;justify-content:center;background:#0e1721}
+.hero:fullscreen .illustrated-scene{height:100dvh;width:100vw;aspect-ratio:auto}
+.hero:fullscreen .story-frame video{object-fit:contain}
+.hero:fullscreen .story-frame{background:#0e1721}
+.hero:fullscreen .timer-glass{top:clamp(16px,3vw,45px);left:clamp(16px,3vw,45px)}
+.hero:fullscreen .scene-access{right:24px;bottom:24px}
+@media(min-width:1200px) and (max-height:950px){
+ .illustrated-scene{aspect-ratio:2.02/1}
+ .story-frame video{object-fit:cover;object-position:center 54%}
+}
+@media(max-width:720px){
+ .illustrated-scene{aspect-ratio:16/9}
+ .story-frame video{object-fit:cover;object-position:center}
+ .scene-btn{font-size:10px;min-height:30px}
+}
+@media(prefers-reduced-motion:reduce){.story-frame{transition:none}}
+
+.story-frame video{background:#111722}
+.story-frame{transition:none;z-index:0}
+.story-frame.previous{opacity:1;z-index:0}
+.story-frame.active{opacity:1;z-index:1;transition:opacity 1.55s ease-in-out}
+.illustrated-scene{isolation:isolate}
+.scene-access{align-items:center}
+.scene-btn{min-height:34px;line-height:1.15}
+.hero:fullscreen .alarm{z-index:30}
+@media(min-width:1111px) and (max-height:950px){
+ .shell{width:min(1450px,calc(100% - 38px),max(950px,calc((100dvh - 209px)*2.02)))}
+ .illustrated-scene{aspect-ratio:2.02/1}
+ .story-frame video{object-position:center 53%}
+ .timer-glass{width:clamp(217px,29vh,282px);padding:14px 15px 12px;top:20px;left:22px}
+ .timer{width:clamp(126px,17vh,155px);margin:5px auto 6px}
+ .timerinfo p{display:none}
+ .digits{font-size:clamp(28px,4vh,37px)}
+ .scene-eyebrow small{display:none}
+ .progress-note{margin-top:6px;padding-top:6px}
+}
+@media(max-width:720px){
+ .scene-btn{min-height:28px;font-size:10px;padding:5px 7px}
+ .scene-access{gap:5px}
+}
+@media(max-width:365px){.timer-glass{transform:scale(.86);transform-origin:top left}.scene-btn{font-size:9px}}
+.advanced summary{list-style:none}.advanced summary::-webkit-details-marker{display:none}.foot a{display:inline-block;padding:8px;color:#c4edd0;text-underline-offset:3px}.foot{font-size:13px}.home-link,.save-local{color:#c4edd0;font-size:.88rem;font-weight:600;text-underline-offset:3px}
+.home-link{padding:8px 0}.save-local{background:none;text-decoration:underline;border:0;padding:8px}
+.foot{color:#b8c3d2;font-size:.875rem}.advanced summary{list-style:none}
+@media(max-width:720px){.home-link{font-size:.78rem}.top{gap:6px}.toolsrow{flex-wrap:wrap}}
+</style></head><body><div class="shell">
+<header class="top"><div class="logo"><span class="mark">☘</span><span>Fokus Studio</span></div><span class="tagline">Finn roen · én økt om gangen</span><a class="home-link" href="/">Twilligent.com</a></header>
+<section aria-label="Illustrert scene med en student og en yorkshireterrier" class="hero"><div aria-label="En student og en yorkshireterrier i et rolig arbeidsrom" class="art illustrated-scene" id="artScene" role="img"><div aria-hidden="false" class="story-frame focus active" data-art="focus"><video aria-label="Studenten skriver på datamaskinen med hodetelefoner mens en yorkshireterrier hviler på stolen." muted loop playsinline preload="auto" disablepictureinpicture poster="film/fokus.jpg" data-source="film/fokus.mp4"></video></div><div aria-hidden="true" class="story-frame short" data-art="short"><video aria-label="Studenten tar en kaffepause med hodetelefonene rundt halsen. Hunden følger med." muted loop playsinline preload="auto" disablepictureinpicture poster="film/kort-pause.jpg" data-source="film/kort-pause.mp4"></video></div><div aria-hidden="true" class="story-frame long" data-art="long"><video aria-label="Studenten leser en bok mens hunden sover. Hodetelefonene ligger på bordet." muted loop playsinline preload="auto" disablepictureinpicture poster="film/lang-pause.jpg" data-source="film/lang-pause.mp4"></video></div></div><div class="hero-overlay"></div><div aria-label="Gjenværende tid" class="timer-glass"><div class="scene-eyebrow"><strong id="sceneTitle">🎧 Fokus på arbeidet</strong><small id="sceneHint">Én oppgave om gangen.</small></div><div class="timer timer-on-art"><svg aria-hidden="true" viewbox="0 0 180 180"><circle cx="90" cy="90" fill="none" r="78" stroke="#344b57" stroke-width="8"></circle><circle cx="90" cy="90" fill="none" id="progress" r="78" stroke="#b8eac5" stroke-dasharray="490.088" stroke-dashoffset="0" stroke-linecap="round" stroke-width="8"></circle></svg><div aria-live="off" class="digits" id="time">25:00<small id="phase">KLAR</small></div></div><div class="timerinfo timerinfo-on-art"><h1 id="statusTitle">Start en fokusøkt.</h1><p id="statusDesc">Velg en oppgave og trykk på Start. Vi passer på tiden.</p><div class="progress-note" id="nextLabel">Neste: Kort pause</div></div></div><div class="scene-access"><button class="scene-btn" type="button" id="motionBtn">Stopp film</button><button class="scene-btn" id="fullscreenBtn" type="button">⛶ Fullskjerm</button></div></section><section aria-label="Økter og kontroller" class="workbench"><div class="control-dock"><div class="mode-group"><div class="mini-label">Velg økt</div><div aria-label="Velg økt" class="modes" role="group"><button aria-pressed="true" class="mode" data-mode="focus" type="button"><strong>🎧 Fokus</strong><small>Arbeid</small></button><button aria-pressed="false" class="mode" data-mode="short" type="button"><strong>☕ Kort pause</strong><small>Kaffe</small></button><button aria-pressed="false" class="mode" data-mode="long" type="button"><strong>📖 Lang pause</strong><small>Lesing</small></button></div></div><div class="control-group"><div class="mini-label">Kontroller</div><div class="controls"><button class="action primary" id="startBtn" type="button">▶ Start</button><button class="action" id="resetBtn" type="button">Start på nytt</button><button class="action" id="nextBtn" type="button">Neste</button></div></div></div><div class="session-bottom"><input aria-label="Hva vil du jobbe med?" autocomplete="off" class="task" id="task" placeholder="Hva vil du jobbe med i denne økten?"/><div class="statswrap"><div class="stats"><div class="stat"><span>Fullførte økter</span><strong id="doneCount">0</strong></div><div class="stat"><span>Fokus i dag</span><strong id="todayCount">0 min</strong></div><div class="stat"><span>Økt nr.</span><strong id="cycleCount">1 / 4</strong></div></div></div></div><div class="utility-bar"><div class="toolsrow"><label><input checked="" id="auto" type="checkbox"/> Start neste økt automatisk</label><button class="toolbutton" id="testAlarm" type="button">🔔 Test alarm</button></div><details class="advanced"><summary>⚙ Innstillinger og varsler</summary><div class="fields"><label class="field">Fokus (min)<input id="focusMin" max="180" min="1" type="number" value="25"/></label><label class="field">Kort pause<input id="shortMin" max="60" min="1" type="number" value="5"/></label><label class="field">Lang pause<input id="longMin" max="120" min="1" type="number" value="15"/></label><label class="field">Økter før lang pause<input id="cycles" max="12" min="1" type="number" value="4"/></label></div><div class="toolsrow"><label><input checked="" id="sound" type="checkbox"/> Lydalarm</label><button class="toolbutton" id="notifications" type="button">Tillat varsler</button></div><p class="fine" id="noticeInfo">Nettleseren kan ikke vise alarmen over andre programmer. Gi tillatelse hvis du vil ha skrivebordsvarsler. Varsler kan være begrenset når du åpner en lokal fil.</p></details></div></section>
+<div class="foot">Oppgaven, innstillingene og statistikken lagres i denne nettleseren. <button type="button" id="saveLocal" class="save-local">Last ned for bruk uten nett</button><span role="status" id="saveStatus"></span></div></div>
+<div aria-labelledby="alarmTitle" aria-modal="true" class="alarm" hidden="" id="alarm" role="dialog"><div class="alarm-box"><div class="bell">🔔</div><h2 id="alarmTitle">Økten er ferdig!</h2><p id="alarmText">Bra jobbet! På tide med pause.</p><button id="dismiss" type="button">Stopp alarm</button></div></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), all=(sel)=>[...document.querySelectorAll(sel)];
+
+const KEY='fokus_studio_live_v1'; const defs={focus:25,short:5,long:15,cycles:4,auto:true,sound:true,task:''};
+const names={focus:'Fokus',short:'Kort pause',long:'Lang pause'};
+let cfg={...defs},mode='focus',left=1500,running=false,deadline=0,completed=0,minutesToday=0,day=new Date().toLocaleDateString('sv-SE'),audio=null,alarmGain=null,alarmOn=false;
+try{const data=JSON.parse(localStorage.getItem(KEY)||'{}');cfg={...cfg,...data.cfg};completed=Math.max(0,Number(data.completed)||0);minutesToday=Math.max(0,Number(data.minutesToday)||0);day=data.day||day;if(day!==new Date().toLocaleDateString('sv-SE')){day=new Date().toLocaleDateString('sv-SE');minutesToday=0;completed=0}}catch{};
+const dur=m=>Math.max(1,Number(cfg[m])||defs[m])*60;
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg,completed,minutesToday,day}))}catch{}};
+let screenMode='focus',shown='',cleanup;
+let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{const pref=localStorage.getItem('fs_motion');if(pref!==null)motion=pref==='on'}catch{}
+const films=all('[data-art] video');
+const motionBtn=$('motionBtn');
+function playFilm(v) {
+ v.muted=true;
+ if(v.error){motionBtn.textContent='Stillbilde';return}
+ v.play().catch(()=>{if(v.closest('.active')&&motion)motionBtn.textContent='Spill av film'});
+}
+function refreshFilm(){
+ motionBtn.textContent=motion?'Stopp film':'Spill av film';
+ for(const v of films){
+  if(!motion||document.hidden||!v.closest('.active,.previous'))v.pause();
+  else if(v.getAttribute('src'))playFilm(v);
+ }
+}
+motionBtn.onclick=()=>{
+ motion=!motion||films.find(v=>v.closest('.active')).paused;
+ try{localStorage.setItem('fs_motion',motion?'on':'off')}catch{}
+ refreshFilm();
+};
+document.addEventListener('visibilitychange',refreshFilm);
+document.addEventListener('fullscreenchange',()=>{
+ const hero=$('artScene').closest('.hero');
+ (document.fullscreenElement===hero?hero:document.body).appendChild($('alarm'));
+});
+
+// Buffer consecutive copies of the same silent H.264 clip so the decoder can
+// keep playing over the loop boundary. Native looping remains the fallback.
+const codec='video/mp4; codecs="avc1.640032"';
+const header={"focus": [5086, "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"], "short": [5070, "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"], "long": [5078, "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"]};
+function bytes(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function prepareVideo(v){
+ const raw=v.dataset.source, key=v.parentElement.dataset.art;
+ const native=()=>{v.loop=true;v.src=raw;if(motion&&!document.hidden&&v.closest('.active'))playFilm(v)};
+ if(!window.MediaSource||!MediaSource.isTypeSupported(codec)||(!raw.startsWith('data:')&&location.protocol==='file:')){native();return}
+ let failed=false,src,url;
+ function fallback(){
+  if(failed)return;
+  failed=true;
+  v.removeEventListener('error',fallback);
+  v.removeEventListener('timeupdate',pump);
+  if(url)URL.revokeObjectURL(url);
+  native();
+ }
+ let queue,end=0,init,chunk;
+ function pump(){
+  if(failed||!queue||queue.updating||src.readyState!=='open')return;
+  try{
+   if(queue.buffered.length&&v.currentTime-queue.buffered.start(0)>46){
+    queue.remove(0,v.currentTime-17);return;
+   }
+   if(end<v.currentTime+12){
+    queue.timestampOffset=end;
+    queue.appendBuffer(end?chunk:init);
+    end+=15;
+   }
+  }catch(e){fallback()}
+ }
+ try{
+  const data=raw.startsWith('data:')?bytes(raw.slice(raw.indexOf(',')+1)):new Uint8Array(await (await fetch(raw)).arrayBuffer());
+  const [offset,head]=header[key],prefix=bytes(head);
+  init=new Uint8Array(prefix.length+data.length-offset);
+  init.set(prefix);init.set(data.subarray(offset),prefix.length);
+  chunk=init.subarray(786);
+  src=new MediaSource();url=URL.createObjectURL(src);
+  v.addEventListener('error',fallback,{once:true});
+  src.addEventListener('sourceopen',()=>{
+   try{
+    queue=src.addSourceBuffer(codec);
+    queue.addEventListener('error',fallback);
+    queue.addEventListener('updateend',pump);
+    v.addEventListener('timeupdate',pump);pump();
+   }catch(e){fallback()}
+  },{once:true});
+  v.loop=false;v.src=url;
+  if(motion&&!document.hidden&&v.closest('.active'))playFilm(v);
+ }catch(e){fallback()}
+}
+films.forEach(prepareVideo);
+
+function changeScene(m){
+ if(shown===m)return;
+ const prev=shown;shown=m;
+ screenMode=m;
+ clearTimeout(cleanup);
+ all('[data-art]').forEach(el=>el.classList.toggle('previous',el.dataset.art===prev));
+ const info={focus:['🎧 Fokus på arbeidet','Ett steg om gangen.'],short:['☕ En liten kaffepause','Pust ut og finn roen.'],long:['📖 En lengre pause','Gi tankene plass.']}[m];
+ $('sceneTitle').textContent=info[0];$('sceneHint').textContent=info[1];
+ all('[data-art]').forEach(el=>{const active=el.dataset.art===m;el.classList.toggle('active',active);el.setAttribute('aria-hidden',String(!active))});
+ refreshFilm();
+ cleanup=setTimeout(()=>{
+  for(const el of all('.story-frame.previous')){el.classList.remove('previous');el.querySelector('video').pause()}
+ },1650);
+}
+$('fullscreenBtn').onclick=async()=>{
+  const el=$('artScene').closest('.hero');
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await el.requestFullscreen()}
+  catch(e){$('fullscreenBtn').textContent='Fullskjerm er ikke tilgjengelig'}
+};
+document.addEventListener('fullscreenchange',()=>{$('fullscreenBtn').textContent=document.fullscreenElement?'⤢ Avslutt fullskjerm':'⛶ Fullskjerm'});
+window.__fokusTest={state:()=>({mode,running,left,completed,screenMode}),go:(m)=>choose(m)};
+function initAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(C){audio=audio||new C();audio.resume()}}catch{}};
+function beep(){if(!cfg.sound)return;initAudio();if(!audio)return;
+if(alarmGain){try{alarmGain.disconnect()}catch{}} const master=audio.createGain();alarmGain=master;master.gain.value=.8;master.connect(audio.destination);
+const ts=audio.currentTime;for(let i=0;i<28;i++)for(const hz of [700,890]){const o=audio.createOscillator(),g=audio.createGain(),at=ts+i*.43;o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.10,at+.025);g.gain.exponentialRampToValueAtTime(.0001,at+.3);o.connect(g);g.connect(master);o.start(at);o.stop(at+.31)}
+}
+function stopAlarm(){$('alarm').hidden=true;alarmOn=false; if(audio&&alarmGain){const g=alarmGain;g.gain.cancelScheduledValues(audio.currentTime);g.gain.setTargetAtTime(.0001,audio.currentTime,.02);alarmGain=null;setTimeout(()=>{try{g.disconnect()}catch{}},400)}};
+function showAlarm(title,msg){stopAlarm();$('alarmTitle').textContent=title;$('alarmText').textContent=msg;$('alarm').hidden=false;alarmOn=true;beep()};$('dismiss').onclick=stopAlarm;
+function nextMode(){return mode==='focus'?((completed>0&&completed%cfg.cycles===0)?'long':'short'):'focus'};
+function format(s){const n=Math.max(0,Math.ceil(s));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+function update(){const base=dur(mode);const ratio=Math.max(0,Math.min(1,left/base));$('time').firstChild.textContent=format(left);$('progress').style.strokeDashoffset=String((1-ratio)*490.088);$('progress').setAttribute('stroke',mode==='focus'?'#b8eac5':'#f6ce93');$('phase').textContent=running?(mode==='focus'?'I GANG':'PAUSE PÅGÅR'):'KLAR';$('statusTitle').textContent=running?(mode==='focus'?'Arbeid i fred.':'Nyt pausen.'):(mode==='focus'?'Start en fokusøkt.':'Tid for litt ro.');$('statusDesc').textContent=running?(mode==='focus'?'Hold oppmerksomheten på oppgaven du valgte.':'Det er lov å gjøre ingenting en stund.'):(mode==='focus'?'Velg en oppgave og trykk på Start. Vi passer på tiden.':'Trykk på Start når du er klar.');$('doneCount').textContent=completed;$('todayCount').textContent=minutesToday+' min';$('cycleCount').textContent=(completed%cfg.cycles+1)+' / '+cfg.cycles;$('nextLabel').textContent='Neste: '+names[nextMode()];$('startBtn').textContent=running?'Ⅱ Pause':'▶ Start';all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));document.title=`${format(left)} · ${names[mode]} · Fokus Studio`;changeScene(mode)};
+function choose(m,play=false){stopAlarm();mode=m;left=dur(mode);running=!!play;deadline=running?Date.now()+left*1000:0;update()};
+function toggle(){stopAlarm();initAudio();if(running){left=Math.max(0,(deadline-Date.now())/1000);running=false}else{deadline=Date.now()+left*1000;running=true}update()};
+function advance(finished=false){const was=mode;running=false;if(finished){if(was==='focus'){completed++;minutesToday+=cfg.focus;persist()}const n=nextMode();showAlarm(was==='focus'?'Fokusøkten er ferdig!':'Pausen er ferdig!',was==='focus'?'Ta deg en velfortjent pause.':'Klar for en ny fokusøkt?');chooseWithoutDismiss(n,cfg.auto)}else choose(nextMode(),false)};
+function chooseWithoutDismiss(m,play=false){mode=m;left=dur(m);running=!!play;deadline=running?Date.now()+left*1000:0;update()};
+function tick(){if(!running)return;left=Math.max(0,(deadline-Date.now())/1000);if(left===0)advance(true);else update()};
+$('startBtn').onclick=toggle;$('resetBtn').onclick=()=>choose(mode,false);$('nextBtn').onclick=()=>advance(false);all('[data-mode]').forEach(b=>b.onclick=()=>choose(b.dataset.mode,false));$('testAlarm').onclick=()=>showAlarm('Test av alarm','Slik høres alarmen ut når økten er ferdig.');
+for(const [id,k,min,max] of [['focusMin','focus',1,180],['shortMin','short',1,60],['longMin','long',1,120],['cycles','cycles',1,12]]){$(id).value=cfg[k];$(id).onchange=e=>{cfg[k]=Math.max(min,Math.min(max,Math.round(Number(e.target.value)||defs[k])));e.target.value=cfg[k];if(!running)left=dur(mode);persist();update()}};
+$('auto').checked=!!cfg.auto;$('sound').checked=!!cfg.sound;$('task').value=cfg.task||'';for(const k of ['auto','sound'])$(k).onchange=e=>{cfg[k]=e.target.checked;persist()};$('task').oninput=e=>{cfg.task=e.target.value;persist()};$('notifications').onclick=async()=>{if(!('Notification'in window)){$('noticeInfo').textContent='Denne nettleseren støtter ikke varsler.';return}try{const p=await Notification.requestPermission();$('noticeInfo').textContent=p==='granted'?'Varsler er tillatt.':'Varsler er ikke tillatt.'}catch{$('noticeInfo').textContent='Nettleseren blokkerte varsler. Du kan fortsatt bruke lyd og skjermalarm.'}};
+function notification(title){try{if('Notification'in window&&Notification.permission==='granted')new Notification(title,{body:'Fokus Studio · Økten er ferdig',tag:'fokus-studio'})}catch{}};
+const oldAdvance=advance; advance=function(finished=false){if(finished)notification(mode==='focus'?'Fokusøkten er ferdig!':'Pausen er ferdig!');oldAdvance(finished)};
+// Page visibility does not reset time; deadline uses clock time, not interval count.
+setInterval(tick,250);document.addEventListener('visibilitychange',tick);document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!['INPUT','BUTTON','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();toggle()}if(e.key==='Escape'&&alarmOn)stopAlarm()});
+// Manual reduced-motion preference honored without requiring installation.
+
+left=dur('focus');update();
+})();
+</script><script src="last-ned.js"></script></body></html>

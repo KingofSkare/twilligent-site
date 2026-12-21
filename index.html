@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="no">
+<html lang="nb">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,6 +11,19 @@
     <!-- FontAwesome for beautiful icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css?v=16">
+    <style>
+        header, .header-actions { flex-wrap: wrap; gap: 12px; }
+        .header-actions .focus-link { text-decoration: none; white-space: nowrap; }
+        .focus-link i { color: var(--color-accent-secondary); }
+        @media(max-width: 590px) {
+            .header-actions { width: 100%; gap: 6px; }
+            .header-actions .btn { padding: 10px 12px; }
+            .header-actions .focus-link { margin-right: auto; }
+        }
+        @media(max-width: 350px) {
+            .header-actions .btn { font-size: .85rem; padding: 9px 7px; gap: 5px; }
+        }
+    </style>
     <script defer src="/aktivitet.js"></script>
 </head>
 <body>
@@ -28,6 +41,9 @@
                 <span class="logo-text">twilligent<span class="dot">.</span>com</span>
             </div>
             <div class="header-actions">
+                <a class="btn btn-secondary focus-link" href="/fokus/">
+                    <i class="fa-solid fa-headphones" aria-hidden="true"></i> Fokus Studio
+                </a>
                 <button id="lang-toggle" class="btn btn-secondary">
                     <i class="fa-solid fa-globe"></i> <span id="lang-text">English</span>
                 </button>
