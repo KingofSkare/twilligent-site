@@ -25,7 +25,7 @@ window.addEventListener('hashchange',()=>location.reload());
     const raw = Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='), c=>c.charCodeAt(0));
     const key = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
     const blocks = await Promise.all([0,1,2].map(async n=>{
-      const response = await fetch('./'+n+'.bin',{credentials:'omit',referrerPolicy:'no-referrer'});
+      const response = await fetch('./'+n+'.bin?v=20261221',{credentials:'omit',referrerPolicy:'no-referrer'});
       if(!response.ok)throw new Error();
       return response.arrayBuffer();
     }));
